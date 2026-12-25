@@ -1,0 +1,112 @@
+/*
+ * dumbDJ
+ * Copyright (C) 2026 HrishiMohite
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation, either version 3 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+ * Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+:root {
+  color-scheme: dark;
+  --bg: #121218;
+  --panel: #1c1c26;
+  --line: #34344a;
+  --text: #ececf4;
+  --quiet: #9a9ab0;
+  --accent: #f5b83d;
+  --error: #ff7b7b;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.page {
+  max-width: 720px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 32px 20px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+.header h1 {
+  margin: 0;
+  color: var(--accent);
+}
+
+.status,
+.hint {
+  color: var(--quiet);
+  font-size: 0.9rem;
+}
+
+.dropzone {
+  margin-top: 24px;
+  padding: 36px 20px;
+  text-align: center;
+  background: var(--panel);
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.dropzone.dragging {
+  border-color: var(--accent);
+}
+
+.dropzone p {
+  margin: 4px 0;
+}
+
+.tracks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tracks li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.error {
+  color: var(--error);
+}
+
+.footer {
+  padding: 24px 0;
+  margin-top: 32px;
+  text-align: center;
+  color: var(--quiet);
+  font-size: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.footer a {
+  color: var(--quiet);
+}
