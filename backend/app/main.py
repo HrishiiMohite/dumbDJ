@@ -16,24 +16,31 @@
 
 """FastAPI entry point. Run with: uvicorn app.main:app --host 127.0.0.1 --port 8000"""
 
+import shutil
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from . import __version__, config, db
-from .api import upload
+from .api import moods, render, upload, youtube
 from .device import detect_device
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     config.ensure_dirs()
+    # Previews are throwaway files, so start each run with an empty folder.
+    shutil.rmtree(config.CACHE_DIR / "previews", ignore_errors=True)
+    shutil.rmtree(config.CACHE_DIR / "youtube", ignore_errors=True)
     db.init_db()
     yield
 
 
 app = FastAPI(title=config.APP_NAME, version=__version__, lifespan=lifespan)
 app.include_router(upload.router, prefix="/api")
+app.include_router(moods.router, prefix="/api")
+app.include_router(render.router, prefix="/api")
+app.include_router(youtube.router, prefix="/api")
 
 
 @app.get("/api/health")

@@ -41,13 +41,19 @@ NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
 [ "$NODE_MAJOR" -ge 18 ] || fail "Node 18 or newer is required (found $(node --version))."
 say "Using Node $(node --version)"
 
-# --- FFmpeg (needed from stage 2 onward) ------------------------------------
-if command -v ffmpeg >/dev/null 2>&1; then
-  say "FFmpeg found"
+# --- JavaScript runtime for YouTube downloads (optional) --------------------
+# yt-dlp needs Deno 2.3+, Bun 1.2.11+ or Node 22+. Missing is fine: only the
+# YouTube box is affected, so this warns instead of stopping.
+if [ "$NODE_MAJOR" -ge 22 ] || command -v deno >/dev/null 2>&1 || command -v bun >/dev/null 2>&1; then
+  say "YouTube downloads: a JavaScript runtime was found"
 else
-  printf '\nNote: FFmpeg is not installed. Stage 1 works without it, but later stages need it.\n'
-  printf 'On a Mac: brew install ffmpeg\n'
+  printf '\nNOTE: YouTube downloads need Node 22 or newer, Deno or Bun.\n' >&2
+  printf '      Everything else works without it. On a Mac: brew install deno\n' >&2
 fi
+
+# --- FFmpeg (reads your songs) ----------------------------------------------
+command -v ffmpeg >/dev/null 2>&1 || fail "FFmpeg is required. On a Mac: brew install ffmpeg"
+say "FFmpeg found"
 
 # --- Backend ----------------------------------------------------------------
 say "Setting up the backend"

@@ -1,0 +1,29 @@
+# dumbDJ
+# Copyright (C) 2026 HrishiMohite
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by the
+# Free Software Foundation, either version 3 of the License, or (at your
+# option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+# Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along
+# with this program. If not, see <https://www.gnu.org/licenses/>.
+
+# Starting values. Tune them by ear. See road_trip.yaml for what each field means.
+id: romantic
+order: 2
+name: Romantic
+description: Slightly slower, warm and soft, with a gentle room around the voice.
+speed: 0.94
+reverb:
+  room_size: 0.5
+  damping: 0.5
+  wet_level: 0.22
+bass_db: 2.0
+treble_db: -2.0
+lowpass_hz: 14000

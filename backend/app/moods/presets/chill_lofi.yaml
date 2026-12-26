@@ -1,0 +1,30 @@
+# dumbDJ
+# Copyright (C) 2026 HrishiMohite
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by the
+# Free Software Foundation, either version 3 of the License, or (at your
+# option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+# Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along
+# with this program. If not, see <https://www.gnu.org/licenses/>.
+
+# Starting values. Tune them by ear. See road_trip.yaml for what each field means.
+# The vinyl crackle and soft beat of this mood arrive in a later stage.
+id: chill_lofi
+order: 4
+name: Chill / Lo-fi
+description: Relaxed speed, a muffled "from the next room" tone and a medium room.
+speed: 0.89
+reverb:
+  room_size: 0.45
+  damping: 0.6
+  wet_level: 0.2
+bass_db: 2.0
+treble_db: -2.0
+lowpass_hz: 4500

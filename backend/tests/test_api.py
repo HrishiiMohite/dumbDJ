@@ -26,15 +26,11 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DUMBDJ_DATA_DIR", str(tmp_path))
     monkeypatch.setenv("DUMBDJ_MAX_UPLOAD_MB", "1")
 
-    from app import config, db
-    from app.api import upload
-    from app import main
+    from app import config, main
 
-    # Reload so the modules pick up the environment variables above.
+    # Reload the settings so they pick up the environment variables above.
+    # Other modules read settings as config.NAME at call time, so they follow.
     importlib.reload(config)
-    importlib.reload(db)
-    importlib.reload(upload)
-    importlib.reload(main)
 
     with TestClient(main.app) as c:
         yield c

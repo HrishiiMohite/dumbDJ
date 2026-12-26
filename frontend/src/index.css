@@ -110,3 +110,183 @@ main {
 .footer a {
   color: var(--quiet);
 }
+
+/* Song list */
+.tracks label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.tracks label.selected {
+  background: var(--panel);
+  outline: 1px solid var(--accent);
+}
+
+.tracks li {
+  display: block;
+  padding: 0;
+  border: none;
+}
+
+.track-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Moods */
+.moods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.mood {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.mood.on {
+  border-color: var(--accent);
+}
+
+.mood p {
+  margin: 0;
+}
+
+.mood-title {
+  align-self: flex-start;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.mood.on .mood-title {
+  color: var(--accent);
+}
+
+/* Sliders */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.controls label {
+  display: grid;
+  grid-template-columns: 90px 1fr 70px;
+  align-items: center;
+  gap: 12px;
+}
+
+.controls label.check {
+  grid-template-columns: auto 1fr;
+}
+
+.controls output {
+  text-align: right;
+  color: var(--quiet);
+  font-size: 0.9rem;
+}
+
+input[type="range"] {
+  accent-color: var(--accent);
+}
+
+/* Render */
+.render {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.render .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.render .spacer {
+  flex: 1;
+}
+
+.render audio {
+  width: 100%;
+}
+
+button,
+select {
+  padding: 9px 14px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--accent);
+}
+
+.youtube {
+  margin: 1rem 0;
+  padding: 1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.youtube h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.youtube .row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.youtube input[type="url"] {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.7rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.youtube label.check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.6rem 0 0;
+  color: var(--quiet);
+  font-size: 0.9rem;
+}

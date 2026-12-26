@@ -1,0 +1,35 @@
+# dumbDJ
+# Copyright (C) 2026 HrishiMohite
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by the
+# Free Software Foundation, either version 3 of the License, or (at your
+# option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+# Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along
+# with this program. If not, see <https://www.gnu.org/licenses/>.
+
+# Starting values. Tune them by ear.
+# speed:      1.0 is original speed; below 1.0 is slower
+# order:      position in the mood list on screen (optional)
+# reverb:     room_size, damping and wet_level all run from 0 to 1
+# bass_db:    boost or cut below about 120 Hz
+# treble_db:  boost or cut above about 6000 Hz
+# lowpass_hz: cuts everything above this frequency; 20000 means no cut
+id: road_trip
+order: 1
+name: Road trip / Party
+description: A little faster, punchy bass and a dry sound that suits loud speakers.
+speed: 1.03
+reverb:
+  room_size: 0.2
+  damping: 0.5
+  wet_level: 0.08
+bass_db: 4.0
+treble_db: 1.0
+lowpass_hz: 20000

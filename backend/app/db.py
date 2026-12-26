@@ -67,6 +67,18 @@ def add_track(track_id: str, original_name: str, stored_path: str, size_bytes: i
     }
 
 
+def get_track(track_id: str) -> dict | None:
+    """Return one track including where its file is stored, or None."""
+    with connect() as conn:
+        row = conn.execute(
+            "SELECT id, original_name, stored_path FROM tracks WHERE id = ?",
+            (track_id,),
+        ).fetchone()
+    if row is None:
+        return None
+    return {"id": row["id"], "name": row["original_name"], "stored_path": row["stored_path"]}
+
+
 def list_tracks() -> list[dict]:
     with connect() as conn:
         rows = conn.execute(

@@ -33,7 +33,11 @@ DB_PATH = DATA_DIR / "dumbdj.db"
 # Largest single upload, in megabytes.
 MAX_UPLOAD_MB = int(os.environ.get("DUMBDJ_MAX_UPLOAD_MB", "200"))
 
-ALLOWED_EXTENSIONS = {".mp3", ".wav", ".flac", ".m4a", ".aac", ".ogg"}
+# .webm and .opus are what YouTube audio usually arrives as.
+ALLOWED_EXTENSIONS = {".mp3", ".wav", ".flac", ".m4a", ".aac", ".ogg", ".webm", ".opus"}
+
+# Longest YouTube video the downloader accepts, in minutes.
+YOUTUBE_MAX_MINUTES = int(os.environ.get("DUMBDJ_YOUTUBE_MAX_MINUTES", "60"))
 
 
 def ensure_dirs() -> None:

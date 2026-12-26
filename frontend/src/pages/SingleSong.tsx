@@ -16,86 +16,181 @@
  * with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useEffect, useRef, useState } from "react";
-import { getTracks, uploadTracks, type Track } from "../api/client";
+import { useEffect, useState } from "react";
+import {
+  blendMoods,
+  getMoods,
+  getTracks,
+  startRender,
+  uploadTracks,
+  type Mood,
+  type RenderRequest,
+  type Track,
+} from "../api/client";
+import Controls, { type ControlValues } from "../components/Controls";
+import MoodPicker from "../components/MoodPicker";
+import RenderPanel from "../components/RenderPanel";
+import TrackList from "../components/TrackList";
+import UploadBox from "../components/UploadBox";
+import YouTubeBox from "../components/YouTubeBox";
+import { useJob } from "../hooks/useJob";
 
-function formatSize(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
+const BLEND_DELAY_MS = 200;
 
 export default function SingleSong() {
   const [tracks, setTracks] = useState<Track[]>([]);
-  const [busy, setBusy] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [dragging, setDragging] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
+
+  const [moods, setMoods] = useState<Mood[]>([]);
+  const [weights, setWeights] = useState<Record<string, number>>({});
+  const [values, setValues] = useState<ControlValues | null>(null);
+
+  const preview = useJob();
+  const exported = useJob();
 
   useEffect(() => {
     getTracks()
-      .then(setTracks)
+      .then((list) => {
+        setTracks(list);
+        if (list.length > 0) setSelectedId(list[0].id);
+      })
+      .catch((e: Error) => setError(e.message));
+    getMoods()
+      .then(setMoods)
       .catch((e: Error) => setError(e.message));
   }, []);
 
-  async function send(files: File[]) {
+  // Whenever the mood mix changes, ask the server for the blended settings
+  // and move the sliders there. The user can then adjust them by hand.
+  useEffect(() => {
+    const active = Object.entries(weights)
+      .filter(([, weight]) => weight > 0)
+      .map(([id, weight]) => ({ id, weight }));
+    if (active.length === 0) {
+      setValues(null);
+      return;
+    }
+    let stale = false;
+    const timer = window.setTimeout(() => {
+      blendMoods(active)
+        .then((p) => {
+          if (stale) return;
+          setError(null);
+          setValues((prev) => ({
+            speed: p.speed,
+            reverb_wet: p.reverb_wet,
+            bass_db: Math.round(p.bass_db * 2) / 2,
+            lowpass_hz: p.lowpass_hz,
+            keep_pitch: prev?.keep_pitch ?? false,
+          }));
+        })
+        .catch((e: Error) => {
+          if (!stale) setError(e.message);
+        });
+    }, BLEND_DELAY_MS);
+    return () => {
+      stale = true;
+      window.clearTimeout(timer);
+    };
+  }, [weights]);
+
+  async function upload(files: File[]) {
     if (files.length === 0) return;
-    setBusy(true);
+    setUploading(true);
     setError(null);
     try {
-      const saved = await uploadTracks(files);
-      setTracks((prev) => [...saved, ...prev]);
+      addTracks(await uploadTracks(files));
     } catch (e) {
       setError((e as Error).message);
     } finally {
-      setBusy(false);
+      setUploading(false);
     }
+  }
+
+  function addTracks(saved: Track[]) {
+    if (saved.length === 0) return;
+    setTracks((prev) => [...saved, ...prev]);
+    select(saved[0].id);
+  }
+
+  function select(id: string) {
+    setSelectedId(id);
+    preview.reset();
+    exported.reset();
+  }
+
+  function buildRequest(isPreview: boolean, format: "mp3" | "wav"): RenderRequest | null {
+    if (!selectedId || !values) return null;
+    const active = Object.entries(weights)
+      .filter(([, weight]) => weight > 0)
+      .map(([id, weight]) => ({ id, weight }));
+    return {
+      track_id: selectedId,
+      moods: active,
+      overrides: {
+        speed: values.speed,
+        reverb_wet: values.reverb_wet,
+        bass_db: values.bass_db,
+        lowpass_hz: values.lowpass_hz,
+        keep_pitch: values.keep_pitch,
+      },
+      preview: isPreview,
+      format,
+    };
+  }
+
+  function startPreview() {
+    const request = buildRequest(true, "mp3");
+    if (request) preview.start(() => startRender(request));
+  }
+
+  function startExport(format: "mp3" | "wav") {
+    const request = buildRequest(false, format);
+    if (request) exported.start(() => startRender(request));
   }
 
   return (
     <section>
-      <div
-        className={`dropzone${dragging ? " dragging" : ""}`}
-        onClick={() => input.current?.click()}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          send(Array.from(e.dataTransfer.files));
-        }}
-      >
-        <p>{busy ? "Uploading…" : "Drop songs here, or click to choose"}</p>
-        <p className="hint">MP3, WAV, FLAC, M4A, AAC or OGG</p>
-        <input
-          ref={input}
-          type="file"
-          multiple
-          accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,audio/*"
-          hidden
-          onChange={(e) => {
-            send(Array.from(e.target.files ?? []));
-            e.target.value = "";
-          }}
-        />
-      </div>
-
+      <UploadBox busy={uploading} onFiles={upload} />
+      <YouTubeBox onTrack={(track) => addTracks([track])} />
       {error && <p className="error">{error}</p>}
 
       <h2>Your songs</h2>
-      {tracks.length === 0 ? (
-        <p className="hint">Nothing uploaded yet.</p>
-      ) : (
-        <ul className="tracks">
-          {tracks.map((t) => (
-            <li key={t.id}>
-              <span>{t.name}</span>
-              <span className="hint">{formatSize(t.size_bytes)}</span>
-            </li>
-          ))}
-        </ul>
+      <TrackList tracks={tracks} selectedId={selectedId} onSelect={select} />
+
+      {selectedId && (
+        <>
+          <h2>Choose a mood</h2>
+          <p className="hint">
+            Pick one, or mix several. The amounts set how strongly each mood shapes the sound.
+          </p>
+          <MoodPicker
+            moods={moods}
+            weights={weights}
+            onChange={(id, weight) => setWeights((prev) => ({ ...prev, [id]: weight }))}
+          />
+
+          <h2>Fine-tune</h2>
+          {!values && <p className="hint">Choose a mood to set the sliders.</p>}
+          <Controls
+            values={
+              values ?? { speed: 1, reverb_wet: 0, bass_db: 0, lowpass_hz: 20000, keep_pitch: false }
+            }
+            disabled={!values}
+            onChange={setValues}
+          />
+
+          <h2>Listen and export</h2>
+          <RenderPanel
+            ready={values !== null}
+            preview={preview}
+            exported={exported}
+            onPreview={startPreview}
+            onExport={startExport}
+          />
+        </>
       )}
     </section>
   );
